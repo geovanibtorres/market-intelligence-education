@@ -11,7 +11,7 @@ original input is reconstructed as closely as possible and every difference is d
 
 | Base | Stage 1 | Divisions | Role |
 |---|---|---|---|
-| B0 | compatible mode (`config/fontes_compat.json`) | rounded to 4 decimals (`--mysql-rounding`), as MySQL divides the DECIMAL returned by `SUM` | reconstruction of the original input |
+| B0 | compatible mode (`config/fontes_compat.json`) | rounded to 4 decimals (`--base-mysql-rounding` in `parity_check.py`), as MySQL divides the DECIMAL returned by `SUM` | reconstruction of the original input |
 | Bc | compatible mode | DOUBLE | intermediate |
 | **B1** | default mode (`config/fontes.json`) | DOUBLE | **official baseline of the model from now on** |
 
