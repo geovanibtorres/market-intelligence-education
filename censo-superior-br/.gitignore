@@ -1,0 +1,18 @@
+# Fontes brutas: baixadas por `python -m censo_publico.baixar` (a lista e os SHA-256 ficam em raw/FONTES.tsv)
+raw/microdados/
+raw/igc/
+raw/emec/
+*.part
+*.novo
+
+# Saídas do pipeline (publicadas fora do repositório; ver docs/PUBLICACAO_R2.md)
+dados/
+dados_*/
+
+# Ambiente e temporários
+__pycache__/
+*.pyc
+.venv/
+*.duckdb
+*.duckdb.wal
+.env

@@ -1,0 +1,37 @@
+{
+ "descricao": "Modo compatível: e-MEC convertido como o Excel faz ao abrir o HTML e CO_CINE_ROTULO de 2020 NULL. Reproduz as saídas geradas com essas regras antes do modo padrão.",
+ "microdados": {
+  "pasta": "raw/microdados",
+  "arquivos": {
+   "2013": "microdados_censo_da_educacao_superior_2013.zip",
+   "2014": "microdados_censo_da_educacao_superior_2014.zip",
+   "2015": "microdados_censo_da_educacao_superior_2015.zip",
+   "2016": "microdados_censo_da_educacao_superior_2016.zip",
+   "2017": "microdados_censo_da_educacao_superior_2017.zip",
+   "2018": "microdados_censo_da_educacao_superior_2018.zip",
+   "2019": "microdados_censo_da_educacao_superior_2019.zip",
+   "2020": "microdados_censo_da_educacao_superior_2020.zip",
+   "2021": "microdados_censo_da_educacao_superior_2021.zip",
+   "2022": "microdados_censo_da_educacao_superior_2022.zip",
+   "2023": "microdados_censo_da_educacao_superior_2023.zip",
+   "2024": "microdados_censo_da_educacao_superior_2024.zip",
+   "2025": "microdados_censo_educacao_superior_2025.zip"
+  }
+ },
+ "igc": {
+  "pasta": "raw/igc",
+  "substituir": {},
+  "extras": {}
+ },
+ "emec": "raw/emec/relatorio_consulta_publica_avancada_ies.xls",
+ "anos": {
+  "ies": "2013-2025",
+  "cursos": "2013-2025",
+  "igc": "2013-2023"
+ },
+ "opcoes": {
+  "mapear_rvoutros": true,
+  "corrigir_co_cine_rotulo_2020": false,
+  "emec_modo": "excel"
+ }
+}

@@ -1,0 +1,14 @@
+# Build outputs and local data of stage 2 (stage 1 has its own .gitignore in censo-superior-br/)
+data/
+outputs/
+
+# Local custody and continuity of this repository (never published)
+.continuidade/
+
+# Environment and temporary files
+.venv/
+__pycache__/
+*.pyc
+*.duckdb
+*.duckdb.wal
+.env

@@ -1,48 +1,71 @@
-# How To Run (Simple, Outside Corporate Environment)
+# How To Run (Simple, Public Data Only)
 
-This runbook is designed to work with local public MEC downloads only.
+This runbook uses public INEP/MEC sources only.
 
 ## 1) Prerequisites
 
-- Python 3.11+
-- Local folder with MEC files (example used below):
-  `C:\Users\xxxx`
+- Python 3.12+
+- About 3.5 GB of free disk for a full stage-1 run (downloads of ~936 MB, temporary files and outputs)
 
 ## 2) Install dependencies
 
-```bash
-pip install -r requirements.txt
+From the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r censo-superior-br/requirements.txt -r requirements.txt
 ```
 
-## 3) Consolidate public MEC files
+## 3) Stage 1 — build the public tables
 
-From the repository root, run:
-
-```bash
-python python/consolidate_mec_public_data.py \
-  --source-root "C:\Users\xxxx" \
-  --output-root data
+```powershell
+cd censo-superior-br
+$env:PYTHONPATH = "src"
+python -m censo_publico.baixar
 ```
 
-Notes:
-- The script excludes private/non-public files using a filename rule.
-- It auto-detects separator (`;` or `,`) and handles duplicate year files by selecting the best candidate.
-- It also consolidates IGC sources (CSV/XLS/XLSX) when file names include `igc` or `historico_indices_consulta_publica_avancada_ies`.
+`baixar` downloads the INEP microdata and IGC files listed in `raw/FONTES.tsv` and checks them by SHA-256. The
+e-MEC report is exported by hand to `raw/emec/` (see `censo-superior-br/ATUALIZACAO.md`). Then:
+
+```powershell
+python -m censo_publico.pipeline --config config/fontes.json --formatos parquet
+cd ..
+```
+
+The model only needs 2021 and 2022. A smaller run downloads and builds just those years:
+
+```powershell
+cd censo-superior-br
+$env:PYTHONPATH = "src"
+python -m censo_publico.baixar --filtro superior_2021
+python -m censo_publico.baixar --filtro superior_2022
+python -m censo_publico.baixar --filtro IGC_2021
+python -m censo_publico.baixar --filtro igc_2022
+python -m censo_publico.pipeline --config config/fontes.json --formatos parquet `
+  --anos-ies 2021-2022 --anos-cursos 2021-2022 --anos-igc 2021-2022
+cd ..
+```
 
 ## 4) Check outputs
 
-Expected outputs:
+- `censo-superior-br/dados/manifesto.json`
+- `censo-superior-br/dados/parquet/ies/ies_<year>.parquet` and `ies_sem_ano.parquet`
+- `censo-superior-br/dados/parquet/cursos/cursos_<year>.parquet`
+- `censo-superior-br/dados/parquet/igc/igc_<year>.parquet`
 
-- `data/manifest_mec_sources.csv`
-- `data/manifest_igc_sources.csv`
-- `data/bronze/cursos/year=YYYY/data.parquet`
-- `data/bronze/ies/year=YYYY/data.parquet`
-- `data/bronze/igc/snapshot=*/data.parquet`
-- `data/silver/cursos_all_years.parquet`
-- `data/silver/ies_all_years.parquet`
-- `data/silver/igc_all_years.parquet`
+Row counts per year are listed in `censo-superior-br/README.md`.
 
-## 5) Next step options
+## 5) Stage 2 — run the model
 
-- Option A: Load `silver` parquet files into DuckDB or SQLite for local SQL analysis.
-- Option B: Keep this as bronze/silver and plug into modeling directly with pandas.
+```powershell
+python python/modeling_pipeline.py
+```
+
+Output: `outputs/model_comparison.csv`. Use `--parquet-root <folder>` to read another stage-1 output: the
+`parquet` folder of that output, with its `manifesto.json` in the parent folder.
+
+## Legacy consolidator
+
+`python/consolidate_mec_public_data.py` is superseded by stage 1 and kept for reference only: it copies the raw
+CSV/XLSX files to bronze/silver Parquet and does not produce the tables the model reads.

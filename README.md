@@ -2,22 +2,23 @@
 
 ## Overview
 
-This repository documents an end-to-end higher education evasion analysis workflow built with:
+This repository documents an end-to-end higher education evasion analysis workflow in two chained stages:
 
-- public education census datasets
-- SQL feature engineering
-- Python econometric and ML modeling
+1. **Stage 1 — data:** [`censo-superior-br/`](censo-superior-br/), a reproducible Python/DuckDB pipeline that
+   unifies the Brazilian Higher Education Census (INEP, 2013–2025), the IGC quality index (INEP) and the e-MEC
+   registry (MEC) into yearly tables with a single schema (`ies`, `cursos`, `igc`).
+2. **Stage 2 — model:** SQL feature engineering and Python econometric and ML modeling on the stage-1 outputs.
 
-The project reuses the same **public source tables** that were loaded in a corporate Market Intelligence pipeline (via Tableau Prep), but this portfolio contains only public logic and sanitized artifacts.
+## Data Provenance
 
-## Final Report (Highlighted)
+The `censo-superior-br` pipeline processes public data only, from INEP (Higher Education Census and IGC) and MEC
+(e-MEC registry). INEP files are downloaded from the publisher and the e-MEC report is exported by hand from the
+public portal; every source is checked by SHA-256. No raw or derived data is versioned in this repository.
 
-The final written report is available in [docs/final-report](docs/final-report):
+## Final Report
 
-- [Final_Report_Education_Evasion.docx](docs/final-report/Final_Report_Education_Evasion.docx)
-- [Final_Report_Education_Evasion.pdf](docs/final-report/Final_Report_Education_Evasion.pdf)
-
-Recommended: keep both files in sync and treat the PDF as the reading version for GitHub visitors.
+The final written report is not included in this repository. [docs/final-report](docs/final-report) describes
+where the report files go when they are published.
 
 ## Business Question
 
@@ -25,81 +26,86 @@ Which institutional characteristics are associated with higher student evasion r
 
 ## Data Scope
 
-Main public datasets (already loaded in the source warehouse in the original project):
+Stage-1 tables used by the model:
 
-- IES institution-level census table
-- IES course-level census table
-- IGC quality indicator table
+- `ies`: institution × census year (replaces `EXT_TB_IES_BR`)
+- `cursos`: course × dimension × municipality (replaces `EXT_TB_IES_CURSOS_BR`)
+- `igc`: institution × IGC year (replaces `EXT_TB_IES_IGC_BR`)
 
-Time windows used in the modeling variants:
-
-- baseline variant: 2022 only
-- panel variant: 2021 and 2022
+Time window used by the model: panel of 2021 and 2022. A 2022-only baseline variant is described in
+[docs/variable_notes.md](docs/variable_notes.md) but is not implemented in the code.
 
 ## Repository Structure
 
-- `sql/`: core SQL transformations and validation checks
-- `python/`: reproducible modeling pipeline (data pull, transforms, FE/RE, robust regressions, random forest)
-- `docs/`: methodology and variable notes
-- `data/`: local bronze/silver outputs generated from public MEC files
+- `censo-superior-br/`: stage 1 — pipeline code, tests, source list and its own bilingual README
+- `sql/duckdb/`: stage 2 — feature engineering on the stage-1 outputs (DuckDB)
+- `sql/`: the original MySQL version of the same SQL, kept for the `--source mysql` path
+- `python/`: analytical dataset and sample cut (`analytical_dataset.py`), modeling pipeline
+  (`modeling_pipeline.py`) and parity harness (`parity_check.py`)
+- `tests/`: tests of the stage-2 data layer on synthetic data
+- `docs/`: methodology, flow and variable notes
 
-## Public MEC Consolidation (Outside Corporate)
+## Flow
 
-To make this project reproducible in a non-corporate environment, use the local consolidator:
-
-- Script: `python/consolidate_mec_public_data.py`
-- Runbook: [docs/how_to_run_simple.md](docs/how_to_run_simple.md)
-
-The script reads yearly MEC CSV files and IGC result files (CSV/XLS/XLSX) from your local downloads folder, excludes private/non-public files by naming rule, and generates standardized parquet datasets.
-
-## SQL Flow
-
-1. Build institution-year aggregates from course-level data
-2. Build support tables (`poles` and lagged entrants for graduation success rate)
-3. Build analytical view with dependent/independent variables
-4. Run sample quality checks
+1. Stage 1 downloads the INEP files, checks them by SHA-256 and writes `censo-superior-br/dados/parquet/<table>/`
+   plus `censo-superior-br/dados/manifesto.json`.
+2. `python/analytical_dataset.py` checks every Parquet file against the manifest, exposes the tables under the
+   original names (`EXT_TB_*`), runs `sql/duckdb/01–04` and applies the model's sample cut.
+3. `python/modeling_pipeline.py` fits the model families:
+   - panel models: PanelOLS (reported as `Panel_FE`; fitted without entity effects) and RandomEffects
+   - random forest benchmark
+4. Summary metrics are exported to `outputs/model_comparison.csv`.
 
 See [docs/flow.md](docs/flow.md).
 
-## Python Flow
-
-1. Read analytical dataset from SQL view
-2. Prepare panel index (`Cod_IES`, `NU_ANO_CENSO`)
-3. Apply transformations for selected predictors
-4. Fit model families:
-   - pooled/robust regressions
-   - fixed effects and random effects (PanelOLS / RandomEffects)
-   - random forest benchmark
-5. Export summary metrics to CSV
-
 ## Security and Sanitization
 
-- No proprietary credentials are stored.
-- No proprietary dashboards, prep flow files, or internal connection strings are included.
-- Use environment variables for database connections.
+- No credentials or connection strings are included. The optional MySQL path reads `DB_*` environment variables.
+- Raw sources, stage-1 outputs and model outputs are excluded by `.gitignore`.
 
 ## How To Run
 
-Fast path (recommended):
+Python 3.12+. See [docs/how_to_run_simple.md](docs/how_to_run_simple.md) for the full runbook.
 
-1. Follow [docs/how_to_run_simple.md](docs/how_to_run_simple.md) to consolidate public MEC files locally.
-2. Then execute the modeling pipeline.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r censo-superior-br/requirements.txt -r requirements.txt
 
-Detailed modeling path:
+# Stage 1 (see censo-superior-br/README.md and censo-superior-br/ATUALIZACAO.md)
+cd censo-superior-br
+$env:PYTHONPATH = "src"
+python -m censo_publico.baixar
+# export the e-MEC report to raw/emec/ (see ATUALIZACAO.md)
+python -m censo_publico.pipeline --config config/fontes.json --formatos parquet
+cd ..
 
-1. Create the SQL objects in order from the `sql/` folder.
-2. Configure environment variables:
-   - `DB_DIALECT`
-   - `DB_HOST`
-   - `DB_PORT`
-   - `DB_NAME`
-   - `DB_USER`
-   - `DB_PASSWORD`
-3. Install dependencies:
-   - `pip install -r requirements.txt`
-4. Run:
-   - `python python/modeling_pipeline.py`
+# Stage 2
+python python/modeling_pipeline.py
+```
+
+`python python/modeling_pipeline.py --source mysql` keeps the original path: create the objects of `sql/` in a
+MySQL database and set `DB_DIALECT`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`.
+
+Tests:
+
+```powershell
+python -m unittest discover -s tests
+cd censo-superior-br; $env:PYTHONPATH = "src"; python -m unittest discover -s tests
+```
 
 ## Main Output
 
 - `outputs/model_comparison.csv`: model-level comparison metrics generated by the Python pipeline.
+
+## License
+
+To be defined. Until then, no open-source license is granted. The data is public (INEP/MEC); please cite the
+sources listed in [censo-superior-br/raw/FONTES.md](censo-superior-br/raw/FONTES.md).
+
+## Resumo (PT-BR)
+
+Etapa 1: o pipeline [`censo-superior-br/`](censo-superior-br/) une o Censo da Educação Superior (INEP, 2013–2025),
+o IGC e o e-MEC em tabelas anuais com schema único, usando só dados públicos. Etapa 2: o modelo de evasão lê essas
+saídas (`python/analytical_dataset.py` aplica o recorte) e grava as métricas em `outputs/model_comparison.csv`.
+Nenhum dado bruto ou derivado é versionado.

@@ -1,3 +1,4 @@
+import argparse
 import os
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
 from sqlalchemy import create_engine
+
+from analytical_dataset import DEFAULT_PARQUET_ROOT, RECORTE_SQL, load_recorte
 
 
 OUTPUT_DIR = Path("outputs")
@@ -31,27 +34,15 @@ def get_engine():
 
 
 def load_data(engine):
-    query = """
-    SELECT
-        Cod_IES,
-        NU_ANO_CENSO,
-        taxa_evasao,
-        cat_uni_priv,
-        cat_cu_priv,
-        igc_continuo,
-        peso_ead,
-        peso_apoio_social,
-        peso_ativ_extracur,
-        matriculas,
-        cat_priv
-    FROM VW_IES_AGRUPADO_TCC2
-    WHERE NU_ANO_CENSO IN (2021, 2022)
-      AND igc_continuo IS NOT NULL
-      AND matriculas > 100
-      AND cat_priv = 1
-    """
+    df = pd.read_sql(RECORTE_SQL, engine)
+    return prepare(df)
 
-    df = pd.read_sql(query, engine)
+
+def load_data_duckdb(parquet_root):
+    return prepare(load_recorte(parquet_root))
+
+
+def prepare(df):
     if df.empty:
         raise ValueError("Query returned no data. Check filters and source tables.")
 
@@ -113,9 +104,28 @@ def run_rf(df_panel):
     }
 
 
-def main():
-    engine = get_engine()
-    df = load_data(engine)
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Fit the evasion models on the analytical dataset.")
+    parser.add_argument(
+        "--source",
+        choices=("duckdb", "mysql"),
+        default="duckdb",
+        help="duckdb: stage-1 Parquet outputs (default); mysql: the original view through DB_* variables.",
+    )
+    parser.add_argument(
+        "--parquet-root",
+        default=str(DEFAULT_PARQUET_ROOT),
+        help="Folder with ies/, cursos/ and igc/ Parquet files from stage 1 (source=duckdb).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if args.source == "mysql":
+        df = load_data(get_engine())
+    else:
+        df = load_data_duckdb(args.parquet_root)
     df_panel = transform(df)
 
     panel_results = pd.DataFrame(run_panel_models(df_panel))
