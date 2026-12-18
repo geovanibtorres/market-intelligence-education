@@ -25,8 +25,9 @@ $env:PYTHONPATH = "src"
 python -m censo_publico.baixar
 ```
 
-`baixar` downloads the INEP microdata and IGC files listed in `raw/FONTES.tsv` and checks them by SHA-256. The
-e-MEC report is exported by hand to `raw/emec/` (see `censo-superior-br/ATUALIZACAO.md`). Then:
+`baixar` downloads the INEP microdata listed in `raw/FONTES.tsv` and checks every source by SHA-256, including the IGC
+spreadsheets and the e-MEC report that come with the repository (to refresh the e-MEC report, see
+`censo-superior-br/ATUALIZACAO.md`). Then:
 
 ```powershell
 python -m censo_publico.pipeline --config config/fontes.json --formatos parquet
@@ -40,8 +41,6 @@ cd censo-superior-br
 $env:PYTHONPATH = "src"
 python -m censo_publico.baixar --filtro superior_2021
 python -m censo_publico.baixar --filtro superior_2022
-python -m censo_publico.baixar --filtro IGC_2021
-python -m censo_publico.baixar --filtro igc_2022
 python -m censo_publico.pipeline --config config/fontes.json --formatos parquet `
   --anos-ies 2021-2022 --anos-cursos 2021-2022 --anos-igc 2021-2022
 cd ..

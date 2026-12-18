@@ -15,7 +15,8 @@ config/fontes.json          fontes, anos e opções (modo padrão)
 config/fontes_compat.json   modo compatível (ver "Modos")
 raw/FONTES.tsv              URL, bytes e SHA-256 de cada fonte bruta
 raw/FONTES.md               páginas oficiais e notas sobre as fontes
-raw/microdados|igc|emec/    fontes brutas (não versionadas; baixadas por censo_publico.baixar)
+raw/microdados/             microdados do INEP (não versionados; baixados por censo_publico.baixar)
+raw/igc/, raw/emec/         IGC (INEP) e exportação do e-MEC (versionados; conferidos pelo baixar)
 src/censo_publico/          código
 tests/                      testes das regras
 docs/PUBLICACAO_R2.md       publicação das saídas num bucket Cloudflare R2
@@ -29,8 +30,8 @@ Requisitos: Python 3.12+ e `pip install -r requirements.txt` (duckdb, pandas, op
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m censo_publico.baixar                                  # microdados e IGC do INEP, conferidos por SHA-256
-# exporte o e-MEC para raw/emec/ (ver ATUALIZACAO.md)
+python -m censo_publico.baixar                                  # microdados do INEP; confere também IGC e e-MEC (SHA-256)
+# o e-MEC versionado é a exportação de 11/12/2026; para atualizá-lo, ver ATUALIZACAO.md
 python -m censo_publico.pipeline --config config/fontes.json    # tudo
 python -m unittest discover -s tests                            # testes
 ```
@@ -173,8 +174,8 @@ Quick start (Python 3.12+):
 ```powershell
 pip install -r requirements.txt
 $env:PYTHONPATH = "src"
-python -m censo_publico.baixar                                  # downloads INEP files, checks SHA-256
-# export the e-MEC report to raw/emec/ (see ATUALIZACAO.md)
+python -m censo_publico.baixar                                  # downloads the INEP microdata, checks every source by SHA-256
+# the versioned e-MEC report was exported on 11/12/2026; to refresh it, see ATUALIZACAO.md
 python -m censo_publico.pipeline --config config/fontes.json
 python -m unittest discover -s tests
 ```
