@@ -21,7 +21,7 @@ Shortcut: to run only the model, skip step 3 and download the published stage-1 
 SHA-256), then go to step 5:
 
 ```powershell
-python python/stage1_r2.py fetch --base-url <public base URL>/censo-superior-br/v1/
+python python/stage1_r2.py fetch --base-url https://pub-4c6b0319cd5e4af2863629837ec177d4.r2.dev/censo-superior-br/v1/
 ```
 
 ## 3) Stage 1 — build the public tables

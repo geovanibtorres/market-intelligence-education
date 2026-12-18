@@ -78,12 +78,12 @@ The stage-1 outputs (Parquet, 2013–2025) are published in a public Cloudflare 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r censo-superior-br/requirements.txt -r requirements.txt
-python python/stage1_r2.py fetch --base-url <public base URL>/censo-superior-br/v1/
+python python/stage1_r2.py fetch --base-url https://pub-4c6b0319cd5e4af2863629837ec177d4.r2.dev/censo-superior-br/v1/
 python python/modeling_pipeline.py
 ```
 
-The public base URL is added here after the first publication. Please cite the sources (INEP/MEC) when using the
-published files.
+Public base URL: <https://pub-4c6b0319cd5e4af2863629837ec177d4.r2.dev/censo-superior-br/v1/> (`manifesto.json` lists
+every file; `LEIA-ME.txt` cites the sources). Please cite the sources (INEP/MEC) when using the published files.
 
 ### Full run from the sources
 
