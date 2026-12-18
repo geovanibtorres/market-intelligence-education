@@ -22,6 +22,13 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_GET(self):
+        # Like the public r2.dev endpoint: refuse the default Python-urllib User-Agent.
+        if self.headers.get("User-Agent", "").startswith("Python-urllib"):
+            self.send_error(403)
+            return
+        super().do_GET()
+
 
 class FetchTest(unittest.TestCase):
     def setUp(self):

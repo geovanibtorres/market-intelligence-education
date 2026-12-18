@@ -28,6 +28,7 @@ import os
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path, PurePosixPath
 
@@ -194,11 +195,20 @@ def publish(plan, client, bucket, replace=False, log=print):
 
 
 # ------------------------------------------------------------------ fetch
+USER_AGENT = "censo-superior-br-fetch/1 (+https://github.com/geovanibtorres/market-intelligence-education)"
+
+
 def _get(url, timeout=120, attempts=3):
+    # The public r2.dev endpoint answers 403 to the default Python-urllib User-Agent.
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as resp:
+            with urllib.request.urlopen(request, timeout=timeout) as resp:
                 return resp.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code < 500 or attempt == attempts:
+                raise
+            time.sleep(2 * attempt)
         except OSError:
             if attempt == attempts:
                 raise
