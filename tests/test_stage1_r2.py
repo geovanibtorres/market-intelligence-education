@@ -114,5 +114,29 @@ class PublishTest(unittest.TestCase):
             r2.publish_plan(self.source)
 
 
+class CredentialsTest(unittest.TestCase):
+    def test_env_file_supplies_only_censo_keys_and_environment_wins(self):
+        with tempfile.TemporaryDirectory() as d:
+            env_file = Path(d) / ".env"
+            env_file.write_text(
+                "# comment\nR2_ACCESS_KEY_ID=other-project\nexport CENSO_R2_ACCOUNT_ID=\"acc\"\n"
+                "CENSO_R2_ACCESS_KEY_ID='from-file'\nCENSO_R2_SECRET_ACCESS_KEY=s3cr3t\nCENSO_R2_BUCKET=\n",
+                encoding="utf-8")
+            creds = r2.credentials(env={"CENSO_R2_ACCESS_KEY_ID": "from-env", "R2_BUCKET": "other"}, env_file=env_file)
+        self.assertEqual(creds, {"CENSO_R2_ACCOUNT_ID": "acc", "CENSO_R2_ACCESS_KEY_ID": "from-env",
+                                 "CENSO_R2_SECRET_ACCESS_KEY": "s3cr3t"})
+
+    def test_missing_credentials_name_the_censo_variables(self):
+        with tempfile.TemporaryDirectory() as d:
+            creds = r2.credentials(env={"R2_ACCOUNT_ID": "x"}, env_file=Path(d) / ".env")
+        self.assertEqual(creds, {})
+        try:
+            import boto3  # noqa: F401
+        except ImportError:
+            self.skipTest("boto3 not installed")
+        with self.assertRaisesRegex(r2.PublishError, "CENSO_R2_ACCOUNT_ID"):
+            r2._client_from_env(creds)
+
+
 if __name__ == "__main__":
     unittest.main()
