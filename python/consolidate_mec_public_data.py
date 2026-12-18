@@ -10,7 +10,7 @@ COURSES_PATTERN = re.compile(r"MICRODADOS_CADASTRO_CURSOS_(\d{4})\.CSV$", re.IGN
 IES_PATTERN_A = re.compile(r"MICRODADOS_CADASTRO_IES_(\d{4})(?:\s*\(\d+\))?\.CSV$", re.IGNORECASE)
 IES_PATTERN_B = re.compile(r"MICRODADOS_ED_SUP_IES_(\d{4})\.CSV$", re.IGNORECASE)
 IGC_PATTERN = re.compile(r"igc|historico_indices_consulta_publica_avancada_ies", re.IGNORECASE)
-PRIVATE_PATTERN = re.compile(r"base\s*de\s*clientes|private|interno|internal|proprietary", re.IGNORECASE)
+PRIVATE_PATTERN = re.compile(r"private|proprietary", re.IGNORECASE)
 
 
 def parse_args() -> argparse.Namespace:

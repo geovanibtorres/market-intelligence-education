@@ -1,8 +1,9 @@
 # Fontes brutas
 
 [FONTES.tsv](FONTES.tsv) lista cada arquivo usado pelo pipeline com URL, bytes, SHA-256 e data de obtenção. É a
-referência do `python -m censo_publico.baixar`, que baixa o que falta e confere tudo. Os arquivos brutos não são
-versionados (ver `.gitignore`).
+referência do `python -m censo_publico.baixar`, que baixa o que falta e confere tudo. Os microdados não são
+versionados (ver `.gitignore`); o IGC e a exportação do e-MEC são versionados em `raw/igc/` e `raw/emec/`, com os
+mesmos bytes registrados no TSV.
 
 Páginas oficiais:
 - Microdados do Censo da Educação Superior (INEP):
@@ -17,7 +18,7 @@ Notas:
 - **IGC:** não há md5 oficial; vale o SHA-256. Não houve IGC 2020 e o IGC 2024 não foi publicado (verificado em
   15/12/2026).
 - **e-MEC:** exportado à mão (Consulta Avançada > Instituição de Ensino Superior > situação "Ativa" > Exportar). O
-  nome é fixo e o arquivo é sobrescrito a cada atualização; atualize a linha dele no TSV.
+  nome é fixo e o arquivo é sobrescrito a cada atualização; atualize a linha dele no TSV e versione o arquivo novo.
 
 Os dados são públicos. Ao usá-los, cite as fontes: INEP/MEC — Censo da Educação Superior; INEP — Índice Geral de
 Cursos (IGC); MEC — Cadastro e-MEC.

@@ -8,9 +8,10 @@ atual e `PYTHONPATH=src` (PowerShell: `$env:PYTHONPATH = "src"`). Depois de qual
 
 ## Primeira execução
 
-1. `python -m censo_publico.baixar` baixa os microdados e o IGC do INEP e confere bytes e SHA-256 de cada arquivo.
-2. Exporte o e-MEC (abaixo) para `raw/emec/relatorio_consulta_publica_avancada_ies.xls` e atualize a linha dele em
-   `raw/FONTES.tsv`.
+1. `python -m censo_publico.baixar` baixa os microdados do INEP e confere bytes e SHA-256 de cada arquivo, inclusive
+   do IGC e do e-MEC, que já vêm no repositório.
+2. Para usar um e-MEC mais recente, exporte-o (abaixo) para `raw/emec/relatorio_consulta_publica_avancada_ies.xls`,
+   atualize a linha dele em `raw/FONTES.tsv` e versione o arquivo novo.
 3. `python -m censo_publico.pipeline --config config/fontes.json`.
 
 ## e-MEC (cadastro vigente das IES)

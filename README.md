@@ -12,8 +12,9 @@ This repository documents an end-to-end higher education evasion analysis workfl
 ## Data Provenance
 
 The `censo-superior-br` pipeline processes public data only, from INEP (Higher Education Census and IGC) and MEC
-(e-MEC registry). INEP files are downloaded from the publisher and the e-MEC report is exported by hand from the
-public portal; every source is checked by SHA-256. No raw or derived data is versioned in this repository.
+(e-MEC registry). The IGC spreadsheets and the e-MEC report exported on 11/12/2026 are versioned under
+`censo-superior-br/raw/`, so a clone only needs to download the census microdata, which come from INEP and are not
+versioned. Every source is checked by SHA-256. Derived data is not versioned.
 
 ## Final Report
 
@@ -61,7 +62,7 @@ See [docs/flow.md](docs/flow.md).
 ## Security and Sanitization
 
 - No credentials or connection strings are included. The optional MySQL path reads `DB_*` environment variables.
-- Raw sources, stage-1 outputs and model outputs are excluded by `.gitignore`.
+- Census microdata, stage-1 outputs and model outputs are excluded by `.gitignore`.
 
 ## How To Run
 
@@ -76,7 +77,6 @@ pip install -r censo-superior-br/requirements.txt -r requirements.txt
 cd censo-superior-br
 $env:PYTHONPATH = "src"
 python -m censo_publico.baixar
-# export the e-MEC report to raw/emec/ (see ATUALIZACAO.md)
 python -m censo_publico.pipeline --config config/fontes.json --formatos parquet
 cd ..
 
@@ -108,4 +108,4 @@ sources listed in [censo-superior-br/raw/FONTES.md](censo-superior-br/raw/FONTES
 Etapa 1: o pipeline [`censo-superior-br/`](censo-superior-br/) une o Censo da Educação Superior (INEP, 2013–2025),
 o IGC e o e-MEC em tabelas anuais com schema único, usando só dados públicos. Etapa 2: o modelo de evasão lê essas
 saídas (`python/analytical_dataset.py` aplica o recorte) e grava as métricas em `outputs/model_comparison.csv`.
-Nenhum dado bruto ou derivado é versionado.
+O IGC e o e-MEC vêm no repositório; os microdados são baixados do INEP; dados derivados não são versionados.
