@@ -1,11 +1,13 @@
 """Publish the stage-1 Parquet outputs to a Cloudflare R2 bucket and fetch them back over public HTTP.
 
-publish (data owner; credentials only in the environment, never in files or arguments):
+publish (data owner; credentials only in the environment or in the git-ignored .env at the repository root):
 
-    python -B python/stage1_r2.py publish --source censo-superior-br/dados_publicacao            # dry run
-    python -B python/stage1_r2.py publish --source censo-superior-br/dados_publicacao --execute
+    python -B python/stage1_r2.py publish --source censo-superior-br/dados            # dry run
+    python -B python/stage1_r2.py publish --source censo-superior-br/dados --execute
 
-    Environment: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET (default censo-superior-br).
+    Credentials: CENSO_R2_ACCOUNT_ID, CENSO_R2_ACCESS_KEY_ID, CENSO_R2_SECRET_ACCESS_KEY and CENSO_R2_BUCKET
+    (default censo-superior-br). The names are distinct from other projects' R2_* variables on purpose. Values
+    already in the environment win; otherwise only CENSO_R2_* lines of .env are read (see .env.example).
     Every Parquet file listed in manifesto.json is checked against its bytes and SHA-256, uploaded under
     <prefix>parquet/... with Content-MD5 and confirmed by size and ETag; LEIA-ME.txt and manifesto.json go last.
     All objects are checked before the first upload: an existing object with different content stops the run
@@ -33,6 +35,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DEST = REPO_ROOT / "censo-superior-br" / "dados"
 DEFAULT_BUCKET = "censo-superior-br"
 DEFAULT_PREFIX = "censo-superior-br/v1/"
+ENV_FILE = REPO_ROOT / ".env"
+ENV_PREFIX = "CENSO_R2_"
 MANIFEST = "manifesto.json"
 README_KEY = "LEIA-ME.txt"
 README_TEXT = """censo-superior-br v1: tabelas anuais ies, cursos e igc (Parquet) geradas pelo pipeline
@@ -112,17 +116,35 @@ def publish_plan(source, prefix=DEFAULT_PREFIX):
     return plan
 
 
-def _client_from_env():
+def credentials(env=None, env_file=ENV_FILE):
+    """CENSO_R2_* values: the environment first, then CENSO_R2_* lines of env_file (other lines are ignored)."""
+    env = os.environ if env is None else env
+    values = {k: v for k, v in env.items() if k.startswith(ENV_PREFIX) and v}
+    path = Path(env_file)
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("export "):
+                line = line[len("export "):].strip()
+            key, sep, value = line.partition("=")
+            key, value = key.strip(), value.strip().strip('"').strip("'")
+            if sep and key.startswith(ENV_PREFIX) and value and key not in values:
+                values[key] = value
+    return values
+
+
+def _client_from_env(creds):
     import boto3  # only the publisher needs it
 
-    missing = [v for v in ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY") if not os.environ.get(v)]
+    names = [ENV_PREFIX + n for n in ("ACCOUNT_ID", "ACCESS_KEY_ID", "SECRET_ACCESS_KEY")]
+    missing = [n for n in names if not creds.get(n)]
     if missing:
-        raise PublishError(f"set {', '.join(missing)} in the environment")
+        raise PublishError(f"set {', '.join(missing)} in the environment or in {ENV_FILE.name}")
     return boto3.client(
         "s3",
-        endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
-        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+        endpoint_url=f"https://{creds[names[0]]}.r2.cloudflarestorage.com",
+        aws_access_key_id=creds[names[1]],
+        aws_secret_access_key=creds[names[2]],
         region_name="auto",
     )
 
@@ -235,8 +257,9 @@ def main(argv=None):
                 print(f"plan     {key}" + (f" ({path.stat().st_size} bytes)" if path is not None else ""))
             print(f"dry run: {len(plan)} objects; add --execute to upload")
             return 0
-        bucket = os.environ.get("R2_BUCKET", DEFAULT_BUCKET)
-        n = publish(plan, _client_from_env(), bucket, replace=a.replace)
+        creds = credentials()
+        bucket = creds.get(ENV_PREFIX + "BUCKET", DEFAULT_BUCKET)
+        n = publish(plan, _client_from_env(creds), bucket, replace=a.replace)
         print(f"done: {n} objects uploaded to {bucket}/{a.prefix}")
         return 0
     except (PublishError, FetchError, OSError, ValueError) as exc:
