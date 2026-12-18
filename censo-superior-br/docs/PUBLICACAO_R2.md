@@ -1,7 +1,8 @@
 # Publicação dos dados no Cloudflare R2
 
 **Estado: desenho.** O envio é feito no ambiente de quem publica, com as credenciais de lá. Nada deste documento foi
-executado.
+executado. No repositório market-intelligence-education, o envio e o download usam `python/stage1_r2.py` (raiz do
+repositório; ver o README da raiz), que segue este layout.
 
 As saídas não são versionadas no Git (o zip de 2025 sozinho passa de 100 MB). Elas são publicadas num bucket R2
 com acesso de leitura público, e o repositório guarda só o código, a lista de fontes e o manifesto.

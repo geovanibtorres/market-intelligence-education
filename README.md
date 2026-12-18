@@ -42,7 +42,8 @@ Time window used by the model: panel of 2021 and 2022. A 2022-only baseline vari
 - `sql/duckdb/`: stage 2 — feature engineering on the stage-1 outputs (DuckDB)
 - `sql/`: the original MySQL version of the same SQL, kept for the `--source mysql` path
 - `python/`: analytical dataset and sample cut (`analytical_dataset.py`), modeling pipeline
-  (`modeling_pipeline.py`) and parity harness (`parity_check.py`)
+  (`modeling_pipeline.py`), parity harness (`parity_check.py`) and publication/download of the stage-1 outputs
+  (`stage1_r2.py`)
 - `tests/`: tests of the stage-2 data layer on synthetic data
 - `docs/`: methodology, flow and variable notes
 
@@ -67,6 +68,24 @@ See [docs/flow.md](docs/flow.md).
 ## How To Run
 
 Python 3.12+. See [docs/how_to_run_simple.md](docs/how_to_run_simple.md) for the full runbook.
+
+### Quick start from the published outputs
+
+The stage-1 outputs (Parquet, 2013–2025) are published in a public Cloudflare R2 bucket with their `manifesto.json`.
+`python/stage1_r2.py fetch` downloads them, checks every file by SHA-256 and writes them where the model reads:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r censo-superior-br/requirements.txt -r requirements.txt
+python python/stage1_r2.py fetch --base-url <public base URL>/censo-superior-br/v1/
+python python/modeling_pipeline.py
+```
+
+The public base URL is added here after the first publication. Please cite the sources (INEP/MEC) when using the
+published files.
+
+### Full run from the sources
 
 ```powershell
 python -m venv .venv

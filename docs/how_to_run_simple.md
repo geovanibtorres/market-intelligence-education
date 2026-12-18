@@ -17,6 +17,13 @@ python -m venv .venv
 pip install -r censo-superior-br/requirements.txt -r requirements.txt
 ```
 
+Shortcut: to run only the model, skip step 3 and download the published stage-1 outputs (~155 MB, checked by
+SHA-256), then go to step 5:
+
+```powershell
+python python/stage1_r2.py fetch --base-url <public base URL>/censo-superior-br/v1/
+```
+
 ## 3) Stage 1 — build the public tables
 
 ```powershell
