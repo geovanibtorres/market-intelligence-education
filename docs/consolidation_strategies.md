@@ -1,3 +1,8 @@
+> **Superseded:** the public data now comes from stage 1, [`censo-superior-br/`](../censo-superior-br/), which
+> produces the tables the model reads. Strategy 1 below (`python/consolidate_mec_public_data.py`) is kept for
+> reference only. Strategy 2 is close to what stage 2 does: DuckDB over Parquet, with the SQL adapted in
+> `sql/duckdb/`.
+
 # Consolidation Strategies (Public Data)
 
 ## Strategy 1: Bronze/Silver Parquet (Recommended)
@@ -5,7 +10,7 @@
 Use `python/consolidate_mec_public_data.py`.
 
 Pros:
-- reproducible outside corporate systems
+- reproducible with public files only
 - portable files (Parquet)
 - easy to query with pandas/DuckDB
 

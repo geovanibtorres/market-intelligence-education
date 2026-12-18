@@ -1,0 +1,34 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install stage-1 dependencies
+        run: pip install -r censo-superior-br/requirements.txt
+      - name: Stage 1 tests (no download)
+        working-directory: censo-superior-br
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Stage 2 data layer tests
+        run: python -m unittest discover -s tests -v
+      - name: Install stage-2 model dependencies (without the MySQL driver)
+        run: pip install numpy scipy statsmodels linearmodels scikit-learn sqlalchemy
+      - name: Stage 2 import smoke test (model and parity harness)
+        working-directory: python
+        run: python -c "import modeling_pipeline, parity_check"
