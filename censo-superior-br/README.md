@@ -157,8 +157,9 @@ As saídas não vão para o Git; ver [docs/PUBLICACAO_R2.md](docs/PUBLICACAO_R2.
 
 ## Licença
 
-A definir. Até lá, o código não tem licença de uso aberta. Os dados são públicos (INEP/MEC); ao usá-los, cite as
-fontes ([raw/FONTES.md](raw/FONTES.md)).
+O código está sob a licença MIT ([LICENSE](../LICENSE), na raiz do repositório). A licença não cobre os dados: as
+fontes são dados públicos do INEP e do MEC, e as saídas publicadas derivam delas. Ao usar os dados, cite as fontes
+([raw/FONTES.md](raw/FONTES.md)).
 
 ---
 
@@ -194,5 +195,6 @@ Validation: 2025 totals match INEP's official statistical notes (2,550 instituti
 enrollments). The pipeline stops on md5 mismatches, missing columns, non-numeric counts, duplicate keys and unknown
 headers.
 
-License: to be defined. The data is public (INEP/MEC); please cite the sources. Detailed docs are in Portuguese:
+License: MIT for the code ([LICENSE](../LICENSE)). It does not cover the data, which is public (INEP/MEC); please
+cite the sources. Detailed docs are in Portuguese:
 [ATUALIZACAO.md](ATUALIZACAO.md), [raw/FONTES.md](raw/FONTES.md), [docs/PUBLICACAO_R2.md](docs/PUBLICACAO_R2.md).
