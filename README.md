@@ -18,8 +18,8 @@ versioned. Every source is checked by SHA-256. Derived data is not versioned.
 
 ## Final Report
 
-The final written report is not included in this repository. [docs/final-report](docs/final-report) describes
-where the report files go when they are published.
+The final written report is not included in this repository. [docs/final-report](docs/final-report) is reserved
+for it.
 
 ## Business Question
 
@@ -84,6 +84,8 @@ python python/modeling_pipeline.py
 
 Public base URL: <https://pub-4c6b0319cd5e4af2863629837ec177d4.r2.dev/censo-superior-br/v1/> (`manifesto.json` lists
 every file; `LEIA-ME.txt` cites the sources). Please cite the sources (INEP/MEC) when using the published files.
+The URL is a Cloudflare `r2.dev` subdomain, which is rate-limited. If a download fails, wait and run `fetch` again:
+files already downloaded and verified are skipped.
 
 ### Full run from the sources
 

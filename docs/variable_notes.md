@@ -13,9 +13,14 @@
 - `cat_uni_priv`: private university flag
 - `cat_cu_priv`: private university center flag
 
-## Sample Filters Seen in Final Modeling Notebook
+## Sample Filters Used by the Model
 
-- years restricted to 2021-2022 (or 2022 in baseline variant)
-- private institutions focus (`cat_priv = 1`)
+Applied in [`python/analytical_dataset.py`](../python/analytical_dataset.py):
+
+- years 2021-2022 (panel)
+- private institutions (`cat_priv = 1`)
 - non-null IGC
 - minimum enrollment threshold (`matriculas > 100`)
+
+The original analysis also described a 2022-only baseline variant; it is not implemented. The original modeling
+notebook is not available (see [parity.md](parity.md)).
