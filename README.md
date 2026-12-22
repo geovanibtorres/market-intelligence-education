@@ -119,7 +119,8 @@ cd censo-superior-br; $env:PYTHONPATH = "src"; python -m unittest discover -s te
 
 ## License
 
-To be defined. Until then, no open-source license is granted. The data is public (INEP/MEC); please cite the
+The code is licensed under the [MIT License](LICENSE). The license does not cover the data: the sources are public
+data from INEP and MEC, and the published stage-1 outputs are derived from them. When using the data, cite the
 sources listed in [censo-superior-br/raw/FONTES.md](censo-superior-br/raw/FONTES.md).
 
 ## Resumo (PT-BR)
