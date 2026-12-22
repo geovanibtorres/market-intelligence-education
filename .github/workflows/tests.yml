@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +26,8 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -v
+      - name: Install the publish dependency (boto3)
+        run: pip install "boto3>=1.34"
       - name: Stage 2 data layer tests
         run: python -m unittest discover -s tests -v
       - name: Install stage-2 model dependencies (without the MySQL driver)
